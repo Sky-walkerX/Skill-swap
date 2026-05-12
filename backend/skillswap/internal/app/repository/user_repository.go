@@ -32,10 +32,10 @@ type UserFilters struct {
 	SearchTerm string
 	// Geo: when Lat/Lng/WithinKm provided, restrict to users with non-null
 	// coordinates within haversine distance.
-	Lat       *float64
-	Lng       *float64
-	WithinKm  *float64
-	RemoteOK  *bool // when true, ALSO include users with is_remote_ok=true (OR'd with radius)
+	Lat      *float64
+	Lng      *float64
+	WithinKm *float64
+	RemoteOK *bool // when true, ALSO include users with is_remote_ok=true (OR'd with radius)
 }
 
 type userRepository struct {

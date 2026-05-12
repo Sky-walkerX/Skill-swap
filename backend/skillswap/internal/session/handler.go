@@ -158,9 +158,9 @@ func (h *Handler) ICS(c *gin.Context) {
 }
 
 type notesPayload struct {
-	SessionID  uuid.UUID `json:"session_id"`
-	PrepNotes  string    `json:"prep_notes"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	SessionID uuid.UUID `json:"session_id"`
+	PrepNotes string    `json:"prep_notes"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 func notesPayloadOf(s *models.Session) notesPayload {

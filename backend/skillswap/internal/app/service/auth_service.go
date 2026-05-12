@@ -539,7 +539,8 @@ func (s *authService) SendVerificationEmail(userID uuid.UUID) (string, error) {
 }
 
 // VerifyEmail validates a verification token and marks the email as verified
-func (s *authService) VerifyEmail(token string) error {	if s.db == nil {
+func (s *authService) VerifyEmail(token string) error {
+	if s.db == nil {
 		return fmt.Errorf("database not configured: %w", apperrors.ErrValidation)
 	}
 

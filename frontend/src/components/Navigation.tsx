@@ -16,6 +16,8 @@ import {
 	Menu,
 	X,
 	MessageCircle,
+	GraduationCap,
+	MessagesSquare,
 	Moon,
 	Sun
 } from 'lucide-react';
@@ -65,6 +67,8 @@ export function Navigation() {
 		{ href: '/browse', label: 'Browse', icon: Users },
 		{ href: '/messages', label: 'Messages', icon: MessageCircle, badge: chatUnread },
 		{ href: '/swaps', label: 'Swaps', icon: ArrowRight },
+		{ href: '/cohorts', label: 'Cohorts', icon: GraduationCap },
+		{ href: '/questions', label: 'Q&A', icon: MessagesSquare },
 		{ href: '/profile', label: 'Profile', icon: User }
 	];
 

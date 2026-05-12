@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/apperrors"
 	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/app/service"
+	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/apperrors"
 	resp "github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/response"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -536,7 +536,7 @@ func (h *Handler) ResolveSkill(c *gin.Context) {
 	}
 	_ = uuid.Nil
 	c.JSON(http.StatusOK, SkillResponse{
-SkillID:   skill.SkillID.String(),
+		SkillID:   skill.SkillID.String(),
 		Name:      skill.Name,
 		CreatedAt: skill.CreatedAt.Format("2006-01-02T15:04:05Z"),
 	})
@@ -564,7 +564,7 @@ func (h *Handler) ListCategories(c *gin.Context) {
 			parent = &s
 		}
 		out = append(out, categoryDTO{
-CategoryID: c.CategoryID.String(),
+			CategoryID: c.CategoryID.String(),
 			Name:       c.Name,
 			Slug:       c.Slug,
 			ParentID:   parent,

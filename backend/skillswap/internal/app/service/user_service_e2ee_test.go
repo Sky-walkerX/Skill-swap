@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/apperrors"
 	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/app/repository"
+	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/apperrors"
 	models "github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/model"
 	"github.com/google/uuid"
 )
@@ -42,6 +42,15 @@ func (m *mockUserRepo) GetByID(id uuid.UUID) (*models.User, error) {
 func (m *mockUserRepo) GetByEmail(email string) (*models.User, error) {
 	for _, u := range m.users {
 		if u.Email == email {
+			return u, nil
+		}
+	}
+	return nil, apperrors.ErrNotFound
+}
+
+func (m *mockUserRepo) GetBySlug(slug string) (*models.User, error) {
+	for _, u := range m.users {
+		if u.Slug != nil && *u.Slug == slug {
 			return u, nil
 		}
 	}

@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar } from '@/components/ui/avatar';
-import { Star, TrendingUp, Calendar, ArrowRight, Search, Loader2, MessageCircle } from 'lucide-react';
+import { Star, TrendingUp, Calendar, ArrowRight, Search, Loader2, MessageCircle, GraduationCap, MessagesSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
@@ -441,6 +441,18 @@ export default function DashboardPage() {
 									<Button variant="outline" className="w-full justify-start">
 										<ArrowRight className="w-4 h-4 mr-2" />
 										Manage Swaps
+									</Button>
+								</Link>
+								<Link href="/cohorts" className="block">
+									<Button variant="outline" className="w-full justify-start">
+										<GraduationCap className="w-4 h-4 mr-2" />
+										Cohorts &amp; Rooms
+									</Button>
+								</Link>
+								<Link href="/questions" className="block">
+									<Button variant="outline" className="w-full justify-start">
+										<MessagesSquare className="w-4 h-4 mr-2" />
+										Community Q&amp;A
 									</Button>
 								</Link>
 								<Link href="/profile" className="block">
