@@ -17,10 +17,10 @@ type SecurityConfig struct {
 // DefaultSecurityConfig returns default security configuration
 func DefaultSecurityConfig() SecurityConfig {
 	return SecurityConfig{
-		ContentTypeOptions: "nosniff",
-		FrameOptions:       "DENY",
-		XSSProtection:      "1; mode=block",
-		ReferrerPolicy:     "strict-origin-when-cross-origin",
+		ContentTypeOptions:      "nosniff",
+		FrameOptions:            "DENY",
+		XSSProtection:           "1; mode=block",
+		ReferrerPolicy:          "strict-origin-when-cross-origin",
 		ContentSecurityPolicy:   "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline';",
 		StrictTransportSecurity: "max-age=31536000; includeSubDomains",
 	}

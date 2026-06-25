@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/apperrors"
 	appservice "github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/app/service"
+	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/apperrors"
 	models "github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/model"
 	resp "github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/response"
 	"github.com/gin-gonic/gin"
@@ -520,7 +520,7 @@ func (h *Handler) UploadAudio(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusCreated, gin.H{
-"audio_id":    a.AudioID.String(),
+		"audio_id":    a.AudioID.String(),
 		"mime_type":   a.MimeType,
 		"file_size":   a.FileSize,
 		"duration_ms": a.DurationMs,
@@ -532,16 +532,16 @@ func (h *Handler) UploadAudio(c *gin.Context) {
 // GET /chat/audio/:id — public (no auth) since <audio> tags can't carry JWT.
 // Audio IDs are unguessable UUIDs and E2EE blobs are encrypted on the wire.
 func (h *Handler) ServeAudio(c *gin.Context) {
-audioID, ok := h.parseUUIDParam(c, "id")
-if !ok {
-return
-}
-a, err := h.chatService.GetChatAudioPublic(audioID)
-if err != nil {
-h.handleServiceError(c, err)
-return
-}
-c.Header("Content-Type", a.MimeType)
-c.Header("Cache-Control", "private, max-age=86400")
-c.Data(http.StatusOK, a.MimeType, a.AudioData)
+	audioID, ok := h.parseUUIDParam(c, "id")
+	if !ok {
+		return
+	}
+	a, err := h.chatService.GetChatAudioPublic(audioID)
+	if err != nil {
+		h.handleServiceError(c, err)
+		return
+	}
+	c.Header("Content-Type", a.MimeType)
+	c.Header("Cache-Control", "private, max-age=86400")
+	c.Data(http.StatusOK, a.MimeType, a.AudioData)
 }

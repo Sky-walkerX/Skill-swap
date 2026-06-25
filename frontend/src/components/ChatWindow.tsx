@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowUp, Loader2, Lock, Video } from 'lucide-react';
+import { ArrowLeft, ArrowUp, CalendarClock, Loader2, Lock, Video } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { ChatBubble } from '@/components/ChatBubble';
 import { ChatInput } from '@/components/ChatInput';
 import { TypingIndicator } from '@/components/TypingIndicator';
 import { VideoCall } from '@/components/VideoCall';
+import { SessionsDrawer } from '@/components/sessions/SessionsDrawer';
 import { useAuth } from '@/hooks/useAuth';
 import { useChat } from '@/hooks/useChat';
 import { useE2EEKeys } from '@/hooks/useE2EEKeys';
@@ -32,6 +33,7 @@ interface ChatWindowProps {
 export function ChatWindow({ conversationId, onBack }: ChatWindowProps) {
   const { user } = useAuth();
   const [showVideoCall, setShowVideoCall] = useState(false);
+  const [showSessions, setShowSessions] = useState(false);
 
   // ── E2EE key derivation ────────────────────────────────────────────────
   const { keyPair, isReady: localKeysReady } = useE2EEKeys(user?.user_id);
@@ -43,6 +45,17 @@ export function ChatWindow({ conversationId, onBack }: ChatWindowProps) {
   });
   const otherUserId = convo?.other_user?.user_id;
   const { sharedKey, isReady: sharedKeyReady } = useConversationKeys(keyPair, otherUserId);
+
+  // Sessions count for the header badge — shares the ['sessions', swapId] cache
+  // with SessionsDrawer, so opening the drawer doesn't refetch.
+  const { data: sessionsData } = useQuery({
+    queryKey: ['sessions', convo?.swap_id],
+    queryFn: () => api.sessions.list(convo!.swap_id),
+    enabled: !!convo?.swap_id,
+  });
+  const pendingSessions = (sessionsData?.sessions ?? []).filter(
+    (s) => s.status === 'proposed' && s.proposer_id !== user?.user_id,
+  ).length;
 
   const secureChatReady = !!sharedKey;
   const peerName = convo?.other_user?.name ?? 'the other user';
@@ -160,6 +173,22 @@ export function ChatWindow({ conversationId, onBack }: ChatWindowProps) {
           )}
         </div>
 
+        <div className="relative shrink-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowSessions(true)}
+            aria-label="View sessions"
+          >
+            <CalendarClock className="h-5 w-5" />
+          </Button>
+          {pendingSessions > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+              {pendingSessions}
+            </span>
+          )}
+        </div>
+
         <Button
           variant="ghost"
           size="icon"
@@ -176,6 +205,18 @@ export function ChatWindow({ conversationId, onBack }: ChatWindowProps) {
         <VideoCall
           conversationId={conversationId}
           onClose={() => setShowVideoCall(false)}
+        />
+      )}
+
+      {/* ── Sessions Drawer ─────────────────────────────────────────────── */}
+      {convo && (
+        <SessionsDrawer
+          open={showSessions}
+          onClose={() => setShowSessions(false)}
+          swapId={convo.swap_id}
+          swapStatus={convo.swap_status}
+          viewerId={user?.user_id ?? ''}
+          peerName={otherUser?.name ?? 'the other user'}
         />
       )}
 

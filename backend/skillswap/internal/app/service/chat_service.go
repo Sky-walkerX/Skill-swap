@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/apperrors"
 	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/app/repository"
+	"github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/apperrors"
 	models "github.com/Sky-walkerX/Skill-swap/backend/skillswap/internal/model"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -200,19 +200,22 @@ func (s *chatService) SendMessage(conversationID, senderID uuid.UUID, content st
 
 	// Block check: if either party has blocked the other, reject the message.
 	// Two-participant model — fetch the other side via the swap_request row.
-	var otherID uuid.UUID
-	if err := s.db.Raw(`
-		SELECT CASE WHEN sr.requester_id = ? THEN sr.responder_id ELSE sr.requester_id END
-		FROM conversations c
-		JOIN swap_requests sr ON sr.swap_id = c.swap_id
-		WHERE c.conversation_id = ?
-	`, senderID, conversationID).Scan(&otherID).Error; err == nil && otherID != uuid.Nil {
-		var blockCount int64
-		if err := s.db.Model(&models.UserBlock{}).
-			Where("(blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?)",
-				senderID, otherID, otherID, senderID).
-			Count(&blockCount).Error; err == nil && blockCount > 0 {
-			return nil, fmt.Errorf("cannot send: conversation is blocked: %w", apperrors.ErrForbidden)
+	// Best-effort: skipped when no DB handle is wired (e.g. repo-only unit tests).
+	if s.db != nil {
+		var otherID uuid.UUID
+		if err := s.db.Raw(`
+			SELECT CASE WHEN sr.requester_id = ? THEN sr.responder_id ELSE sr.requester_id END
+			FROM conversations c
+			JOIN swap_requests sr ON sr.swap_id = c.swap_id
+			WHERE c.conversation_id = ?
+		`, senderID, conversationID).Scan(&otherID).Error; err == nil && otherID != uuid.Nil {
+			var blockCount int64
+			if err := s.db.Model(&models.UserBlock{}).
+				Where("(blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?)",
+					senderID, otherID, otherID, senderID).
+				Count(&blockCount).Error; err == nil && blockCount > 0 {
+				return nil, fmt.Errorf("cannot send: conversation is blocked: %w", apperrors.ErrForbidden)
+			}
 		}
 	}
 
@@ -538,14 +541,14 @@ func (s *chatService) UndoSwapComplete(swapID, userID uuid.UUID) (*models.SwapRe
 // in Chromium, mp4/aac is what Safari emits, and we let the client send
 // audio/ogg as a fallback. Encrypted blobs are stored as octet-stream.
 var allowedAudioMimes = map[string]bool{
-	"audio/webm":          true,
+	"audio/webm":             true,
 	"audio/webm;codecs=opus": true,
-	"audio/ogg":           true,
+	"audio/ogg":              true,
 	"audio/ogg;codecs=opus":  true,
-	"audio/mp4":           true,
-	"audio/mpeg":          true,
-	"audio/aac":           true,
-	"audio/wav":           true,
+	"audio/mp4":              true,
+	"audio/mpeg":             true,
+	"audio/aac":              true,
+	"audio/wav":              true,
 }
 
 // UploadChatAudio stores a voice-note blob. As with images, the audio is
@@ -590,5 +593,5 @@ func (s *chatService) UploadChatAudio(uploaderID uuid.UUID, data []byte, mimeTyp
 // unguessable UUID. For E2EE conversations the blob is opaque ciphertext
 // anyway and only participants hold the decryption key.
 func (s *chatService) GetChatAudioPublic(audioID uuid.UUID) (*models.ChatAudio, error) {
-return s.repo.GetChatAudio(audioID)
+	return s.repo.GetChatAudio(audioID)
 }

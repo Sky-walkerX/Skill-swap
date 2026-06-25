@@ -297,8 +297,8 @@ func (h *Handler) JoinToken(c *gin.Context) {
 		_ = h.svc // explicit: persistence below uses underlying db via separate path; keep service single-purpose for now.
 	}
 	c.JSON(http.StatusOK, gin.H{
-"token":     token,
-"url":       h.video.GetConnectionURL(),
+		"token":     token,
+		"url":       h.video.GetConnectionURL(),
 		"room":      roomName,
 		"cohort_id": co.CohortID,
 	})

@@ -19,17 +19,17 @@ const (
 
 // Question is a top-level Q&A entry, optionally tagged to a skill.
 type Question struct {
-	QuestionID   uuid.UUID      `gorm:"column:question_id;type:uuid;default:gen_random_uuid();primaryKey" json:"question_id"`
-	AskerID      uuid.UUID      `gorm:"column:asker_id;type:uuid;not null;index" json:"asker_id"`
-	SkillID      *uuid.UUID     `gorm:"column:skill_id;type:uuid;index" json:"skill_id,omitempty"`
-	Title        string         `gorm:"column:title;type:varchar(200);not null" json:"title"`
-	Body         string         `gorm:"column:body;type:text;not null" json:"body"`
-	UpvoteCount  int32          `gorm:"column:upvote_count;not null;default:0" json:"upvote_count"`
-	AnswerCount  int32          `gorm:"column:answer_count;not null;default:0" json:"answer_count"`
-	AcceptedID   *uuid.UUID     `gorm:"column:accepted_answer_id;type:uuid" json:"accepted_answer_id,omitempty"`
-	CreatedAt    time.Time      `gorm:"column:created_at" json:"created_at"`
-	UpdatedAt    time.Time      `gorm:"column:updated_at" json:"updated_at"`
-	DeletedAt    gorm.DeletedAt `gorm:"column:deleted_at;index" json:"-"`
+	QuestionID  uuid.UUID      `gorm:"column:question_id;type:uuid;default:gen_random_uuid();primaryKey" json:"question_id"`
+	AskerID     uuid.UUID      `gorm:"column:asker_id;type:uuid;not null;index" json:"asker_id"`
+	SkillID     *uuid.UUID     `gorm:"column:skill_id;type:uuid;index" json:"skill_id,omitempty"`
+	Title       string         `gorm:"column:title;type:varchar(200);not null" json:"title"`
+	Body        string         `gorm:"column:body;type:text;not null" json:"body"`
+	UpvoteCount int32          `gorm:"column:upvote_count;not null;default:0" json:"upvote_count"`
+	AnswerCount int32          `gorm:"column:answer_count;not null;default:0" json:"answer_count"`
+	AcceptedID  *uuid.UUID     `gorm:"column:accepted_answer_id;type:uuid" json:"accepted_answer_id,omitempty"`
+	CreatedAt   time.Time      `gorm:"column:created_at" json:"created_at"`
+	UpdatedAt   time.Time      `gorm:"column:updated_at" json:"updated_at"`
+	DeletedAt   gorm.DeletedAt `gorm:"column:deleted_at;index" json:"-"`
 }
 
 func (Question) TableName() string { return "questions" }
